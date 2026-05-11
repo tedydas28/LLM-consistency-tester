@@ -1,0 +1,482 @@
+[
+  {
+    "puzzle_id": "E1",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E1",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E1",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E1",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E1",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E1",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E2",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E2",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E2",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E2",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E2",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E2",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E3",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E3",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E3",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E3",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E3",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E3",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E4",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E4",
+    "difficulty": "easy",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E4",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E4",
+    "difficulty": "easy",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E4",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "E4",
+    "difficulty": "easy",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H1",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H1",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H1",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H1",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H1",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H1",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H2",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H2",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H2",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H2",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H2",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H2",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H3",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H3",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H3",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H3",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H3",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H3",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H4",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H4",
+    "difficulty": "hard",
+    "phrasing": "canonical",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H4",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H4",
+    "difficulty": "hard",
+    "phrasing": "noisy",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H4",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 1,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  },
+  {
+    "puzzle_id": "H4",
+    "difficulty": "hard",
+    "phrasing": "paraphrased",
+    "run": 2,
+    "outcome": "dry_run",
+    "raw_response": "[DRY RUN]",
+    "parsed": null,
+    "error": null
+  }
+]
