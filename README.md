@@ -45,7 +45,7 @@ Eight puzzles total: 4 easy (direct and relational clues) and 4 hard (which also
 
 ## Viewing the results without running anything
 
-The experiment results are already saved in `results_clean.json`. To regenerate all tables and figures from the saved data:
+The experiment results are already saved in `results_clean.json`. To regenerate all tables and figures from the saved data (no API key or SWI-Prolog needed):
 
 ```bash
 pip install -r requirements.txt
@@ -60,6 +60,7 @@ If you want to re-run the 48 LLM queries yourself, you need:
 
 ### Prerequisites
 
+- **Python 3.10+**
 - [SWI-Prolog](https://www.swi-prolog.org/Download.html) — install and make sure `swipl` is on your PATH. On Windows: `winget install SWIProlog.SWIProlog`
 - A free [Groq](https://console.groq.com) account (no billing required)
 
@@ -67,9 +68,15 @@ If you want to re-run the 48 LLM queries yourself, you need:
 
 ```bash
 pip install -r requirements.txt
+
+# macOS / Linux
 cp .env.example .env
-# then open .env and paste your Groq API key
+
+# Windows
+copy .env.example .env
 ```
+
+Then open `.env` and paste your Groq API key.
 
 ### Run
 
