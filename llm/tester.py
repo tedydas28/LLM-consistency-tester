@@ -14,15 +14,17 @@ Each result gets one of these outcomes:
 import os
 import json
 import time
+from datetime import datetime, timezone
 
 from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# The model to query. llama-3.3-70b-versatile is Groq's most capable free-tier model.
-_MODEL_NAME       = "llama-3.3-70b-versatile"
-_RATE_LIMIT_DELAY = 5.0   # seconds between calls — keeps us within free-tier limits
+# v1 used llama-3.3-70b-versatile, which Groq shut down on Aug 16, 2026 for free accounts.
+MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+_REASONING_EFFORT = "medium"
+_RATE_LIMIT_DELAY = 20.0  # seconds between calls. Free plan: 10 calls and 8,000 tokens a minute
 _MAX_TOKENS       = 7000  # v1's longest answer was about 17,300 characters, roughly 4,300 tokens
 _TEMPERATURE      = 0.0
 
@@ -37,8 +39,15 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
-        _client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+        # If we go over the per-minute limit, Groq says how long to wait. The client
+        # waits that long and tries again, up to 5 times.
+        _client = Groq(api_key=os.environ.get("GROQ_API_KEY"), max_retries=5)
     return _client
+
+
+def has_api_key() -> bool:
+    """False if the key is missing or is still the placeholder from .env.example."""
+    return os.environ.get("GROQ_API_KEY", "") not in ("", "your_groq_api_key_here")
 
 
 # ── Response parsing ──────────────────────────────────────────
@@ -95,7 +104,7 @@ def _verify(parsed: dict, ground_truth: dict) -> bool:
 
 # ── Query functions ───────────────────────────────────────────
 
-def query_variant(variant: dict, dry_run: bool = False) -> dict:
+def query_variant(variant: dict, model: str = MODELS[0], dry_run: bool = False) -> dict:
     """
     Send one puzzle variant to the LLM and return a result dict.
 
@@ -111,12 +120,16 @@ def query_variant(variant: dict, dry_run: bool = False) -> dict:
         "raw_response": "",
         "parsed":       None,
         "error":        None,
-        # Settings, saved with every answer so a run can be reproduced
-        "model":         _MODEL_NAME,
+        # Saved with every answer so a run can be reproduced
+        "date":          datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "prompt":        variant["prompt"],
+        "model":         model,
         "temperature":   _TEMPERATURE,
+        "reasoning_effort": _REASONING_EFFORT,
         "max_tokens":    _MAX_TOKENS,
         "stop_reason":   None,   # "stop" = finished, "length" = hit max_tokens
         "output_tokens": None,
+        "reasoning":     None,   # gpt-oss thinks here, separately from its answer
     }
 
     if dry_run:
@@ -126,13 +139,15 @@ def query_variant(variant: dict, dry_run: bool = False) -> dict:
 
     try:
         response = _get_client().chat.completions.create(
-            model=_MODEL_NAME,
+            model=model,
             messages=[{"role": "user", "content": variant["prompt"]}],
             temperature=_TEMPERATURE,   # deterministic — we want repeatable reasoning
             max_tokens=_MAX_TOKENS,
+            reasoning_effort=_REASONING_EFFORT,
         )
         result["stop_reason"]   = response.choices[0].finish_reason
         result["output_tokens"] = response.usage.completion_tokens
+        result["reasoning"]     = getattr(response.choices[0].message, "reasoning", None)
         raw = (response.choices[0].message.content or "").strip()
         result["raw_response"] = raw
 
@@ -155,12 +170,13 @@ def query_variant(variant: dict, dry_run: bool = False) -> dict:
     return result
 
 
-def query_all(variants: list, dry_run: bool = False) -> list:
+def query_all(variants: list, model: str = MODELS[0], dry_run: bool = False, on_result=None) -> list:
     """
     Run every variant through the LLM in sequence.
 
     Prints each result live — including the full LLM response — so you can
     follow along and read the model's reasoning as it happens.
+    on_result is called with each result, so main.py can save as it goes.
     """
     results = []
     total = len(variants)
@@ -169,8 +185,10 @@ def query_all(variants: list, dry_run: bool = False) -> list:
         label = f"{v['puzzle_id']} | {v['phrasing']:12s} | run {v['run']}"
         print(f"\n  [{i:2d}/{total}] {label} -> ", end="", flush=True)
 
-        r = query_variant(v, dry_run=dry_run)
+        r = query_variant(v, model=model, dry_run=dry_run)
         results.append(r)
+        if on_result:
+            on_result(r)
         print(r["outcome"].upper())
 
         # Show the model's full response so you can read its chain of thought

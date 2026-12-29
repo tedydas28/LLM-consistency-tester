@@ -2,11 +2,13 @@
 english_solver.py: solve a puzzle from its English clues only.
 
 This is a referee for the tests. It never looks at the clue data or at
-solver/problems.py. It reads the sentences the LLM would read, then tries every
+solver/problems.py. The only thing it's told is which sentences are filler. It reads the sentences the LLM would read, then tries every
 possible assignment. If the prompt is missing a clue, this notices.
 """
 import re
 from itertools import permutations
+
+from puzzles.bank import _FILLER
 
 PEOPLE = ["Yara", "Finn", "Leila", "Osei"]
 VALUES = {
@@ -16,6 +18,7 @@ VALUES = {
     "origin":     ["Earth", "Mars", "Europa", "Titan"],
 }
 ATTR_OF = {v: attr for attr, values in VALUES.items() for v in values}
+SPELLING = {v.lower(): v for v in ATTR_OF}      # so "Ramen" and "ramen" are the same
 JOBS = {"botanist": "botany", "roboticist": "robotics",
         "geologist": "geology", "physicist": "physics"}
 
@@ -24,10 +27,10 @@ def read_clue(sentence):
     """Turn one sentence into (kind, who, target)."""
     words = re.findall(r"[A-Za-z]+", sentence)
     people = [w for w in words if w in PEOPLE]
-    values = [w for w in words if w in ATTR_OF]
+    values = [SPELLING[w.lower()] for w in words if w.lower() in SPELLING]
     values = [JOBS[w] for w in words if w in JOBS] + values
 
-    if "adjacent" in words:
+    if "adjacent" in words or "next" in words:
         # either two people, or a job and a person
         first, second = people if len(people) == 2 else (values[0], people[0])
         return "adjacent", first, [second]
@@ -42,7 +45,7 @@ def solve_english(sentences):
     """Return every assignment that fits. There are 24^4 = 331,776 to rule out.
 
     One attribute is added at a time, dropping whatever already breaks a clue."""
-    clues = [read_clue(s) for s in sentences]
+    clues = [read_clue(s) for s in sentences if s not in _FILLER]
 
     # where[x] = seat number (0-3) of the person who is x, or has value x.
     # The four people sit in fixed seats, and each attribute is shuffled over them.

@@ -5,7 +5,8 @@ How one puzzle is made:
   1. Pick a random answer.
   2. List every clue that is true for that answer.
   3. Pick some at random, following the recipe for the difficulty.
-  4. Solve it. If there is more than one answer, go back to step 1.
+  4. If a clue is wasted, or there is more than one answer, go back to step 1.
+  5. Write the clues in three wordings: canonical, noisy and paraphrased.
 
 A clue is a small tuple, for example ("same", ("experiment", "geology"), ("meal", "ramen")).
 Both the English sentence and the solver's constraint are made from that tuple,
@@ -22,6 +23,7 @@ import random
 from itertools import combinations
 from pathlib import Path
 
+from puzzles.bank import _FILLER
 from solver.csp import (
     PEOPLE, ATTRIBUTES, MODULES, EXPERIMENTS, MEALS, ORIGINS, adjacent,
     AstronautCSP, direct, exclusion, relational, relational_excl,
@@ -36,6 +38,9 @@ RECIPES = {
     "easy": {"is": 6, "same": 5},
     "hard": {"is": 4, "same": 4, "not": 1, "differ": 1, "next": 1, "next_job": 1},
 }
+
+# v1's filler sentences, minus the one that says "Earth", which is also a puzzle value.
+FILLER = [f for f in _FILLER if "Earth" not in f]
 
 # ── Clue -> English ───────────────────────────────────────────
 
@@ -81,6 +86,53 @@ def clue_text(clue):
         _, job, person = clue
         return f"The {_JOB[job]}'s module is adjacent to {person}'s module."
     raise ValueError(f"unknown clue: {clue}")
+
+
+# Paraphrased: same clue, but the sentence is turned around and uses other words.
+
+_IS = {
+    "module": "Module {} houses {}.", "experiment": "{} is the experiment assigned to {}.",
+    "meal": "{} is the meal of {}.", "origin": "{} is the home planet of {}.",
+}
+_IS_NOT = {
+    "module": "Module {} does not house {}.", "experiment": "{} is not the experiment assigned to {}.",
+    "meal": "{} is not the meal of {}.", "origin": "{} is not the home planet of {}.",
+}
+
+
+def _someone_else(attr, value):
+    return {"module": "whoever lives in module {}", "experiment": "the {} researcher",
+            "meal": "the astronaut whose meal is {}",
+            "origin": "the astronaut whose home planet is {}"}[attr].format(value)
+
+
+def clue_paraphrase(clue):
+    kind = clue[0]
+    if kind in ("is", "not"):
+        _, who, attr, value = clue
+    elif kind in ("same", "differ"):
+        _, first, (attr, value) = clue
+        who = _someone_else(*first)
+    elif kind == "next":
+        _, a, b = clue
+        return f"The modules of {b} and {a} are directly next to each other."
+    elif kind == "next_job":
+        _, job, person = clue
+        return f"{person} and the {job} researcher live in modules directly next to each other."
+    else:
+        raise ValueError(f"unknown clue: {clue}")
+
+    template = (_IS if kind in ("is", "same") else _IS_NOT)[attr]
+    sentence = template.format(value.capitalize(), who)
+    return sentence.replace("Dumplings is", "Dumplings are")
+
+
+def add_filler(sentences, rng):
+    """Insert 2 irrelevant sentences at random places. The real clues keep their order."""
+    noisy = list(sentences)
+    for filler in rng.sample(FILLER, 2):
+        noisy.insert(rng.randrange(len(noisy) + 1), filler)
+    return noisy
 
 
 # ── Clue -> solver constraint ─────────────────────────────────
@@ -136,6 +188,37 @@ def true_clues(answer):
     return clues
 
 
+def is_wasted(clue, clues):
+    """
+    True if a negative clue only repeats what one positive clue already says.
+    Example: "Finn does not live in Alpha" next to "Finn lives in Beta".
+    """
+    if clue[0] == "not":
+        _, person, attr, value = clue
+        return any(c[0] == "is" and c[2] == attr and (c[1] == person or c[3] == value)
+                   for c in clues)
+    if clue[0] == "differ":
+        _, a, b = clue
+        for c in clues:
+            # c links two values, e.g. geology and ramen. If one of them is in our
+            # clue, and the other is about the same attribute as our clue's other half,
+            # then c already rules our pair out.
+            if c[0] == "same":
+                for x, y in [(c[1], c[2]), (c[2], c[1])]:
+                    if (x == a and y[0] == b[0]) or (x == b and y[0] == a[0]):
+                        return True
+    return False
+
+
+def solve(clues):
+    return AstronautCSP([clue_constraint(c) for c in clues]).find_all_solutions()
+
+
+def count_removable(clues):
+    """How many clues could be dropped, one at a time, and still leave one answer."""
+    return sum(len(solve([c for c in clues if c != clue])) == 1 for clue in clues)
+
+
 def make_puzzle(rng, difficulty):
     while True:
         answer = random_answer(rng)
@@ -146,13 +229,22 @@ def make_puzzle(rng, difficulty):
             clues += rng.sample(available[kind], how_many)
         rng.shuffle(clues)
 
-        solutions = AstronautCSP([clue_constraint(c) for c in clues]).find_all_solutions()
+        if any(is_wasted(c, clues) for c in clues):
+            continue
+
+        solutions = solve(clues)
         if len(solutions) == 1:
+            canonical = [clue_text(c) for c in clues]
             return {
                 "difficulty": difficulty,
                 "solution": solutions[0],
                 "clues": clues,
-                "phrasings": {"canonical": [clue_text(c) for c in clues]},
+                "removable_clues": count_removable(clues),
+                "phrasings": {
+                    "canonical": canonical,
+                    "noisy": add_filler(canonical, rng),
+                    "paraphrased": [clue_paraphrase(c) for c in clues],
+                },
             }
 
 
@@ -178,6 +270,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     puzzles = make_puzzles(args.n, args.seed)
-    data = {"seed": args.seed, "puzzles": puzzles}
-    Path(args.out).write_text(json.dumps(data, indent=2), encoding="utf-8")
+    lines = ",\n".join(json.dumps(p) for p in puzzles)      # one puzzle per line
+    Path(args.out).write_text(
+        f'{{"seed": {args.seed}, "puzzles": [\n{lines}\n]}}\n', encoding="utf-8")
     print(f"Saved {len(puzzles)} puzzles to {args.out}")

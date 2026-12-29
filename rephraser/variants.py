@@ -2,7 +2,7 @@
 variants.py — Build prompts from puzzle phrasings
 =========================================================
 For each puzzle × phrasing × run, produces a prompt dict.
-Total: 8 puzzles × 3 phrasings × 2 runs = 48 entries.
+v1: 8 puzzles × 3 phrasings × 2 runs = 48 entries.
 """
 
 PHRASING_TYPES = ["canonical", "noisy", "paraphrased"]
@@ -38,11 +38,11 @@ def build_prompt(puzzle: dict, phrasing_type: str) -> str:
     return f"{_INTRO}\n\nClues:\n{clue_block}\n\n{_SCHEMA}"
 
 
-def generate_all_variants(puzzles: list) -> list:
+def generate_all_variants(puzzles: list, runs: list = RUNS) -> list:
     variants = []
     for p in puzzles:
         for ptype in PHRASING_TYPES:
-            for run in RUNS:
+            for run in runs:
                 variants.append({
                     "puzzle_id":  p["id"],
                     "difficulty": p["difficulty"],
