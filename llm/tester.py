@@ -12,7 +12,6 @@ Each result gets one of these outcomes:
 """
 
 import os
-import re
 import json
 import time
 
@@ -24,62 +23,61 @@ load_dotenv()
 # The model to query. llama-3.3-70b-versatile is Groq's most capable free-tier model.
 _MODEL_NAME       = "llama-3.3-70b-versatile"
 _RATE_LIMIT_DELAY = 5.0   # seconds between calls — keeps us within free-tier limits
+_MAX_TOKENS       = 7000  # v1's longest answer was about 17,300 characters, roughly 4,300 tokens
+_TEMPERATURE      = 0.0
 
 _PEOPLE = ["Yara", "Finn", "Leila", "Osei"]
 _ATTRS  = ["module", "experiment", "meal", "origin"]
 
-# Groq client — initialized once at startup. Needs GROQ_API_KEY in your .env file.
-_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+# Groq client — created on the first real query, so that the tests and --load
+# work without a key. Needs GROQ_API_KEY in your .env file.
+_client = None
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        _client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+    return _client
 
 
 # ── Response parsing ──────────────────────────────────────────
 
-def _strip_fences(text: str) -> str:
-    """Remove markdown code fences that models sometimes wrap around JSON."""
-    text = re.sub(r"```(?:json)?\s*", "", text)
-    text = re.sub(r"```", "", text)
-    return text.strip()
+def _read_answer(data) -> dict | None:
+    """
+    Return a normalised {Person: {attr: value}} dict, or None unless data
+    has all 4 people with all 4 attributes each.
+    """
+    if not isinstance(data, dict):
+        return None
+    result = {}
+    for person in _PEOPLE:
+        attrs = data.get(person)
+        if not isinstance(attrs, dict) or any(a not in attrs for a in _ATTRS):
+            return None
+        result[person] = {a: str(attrs[a]).strip().lower() for a in _ATTRS}
+    return result
 
 
 def _parse_response(raw: str) -> dict | None:
     """
-    Pull the assignment JSON out of the model's raw response.
+    Return the last complete answer in the model's response, or None.
 
-    Returns a normalised {Person: {attr: value}} dict, or None if parsing fails.
-    We try the whole response first, then fall back to scanning for any {...} block —
-    because models often add explanatory text before or after the JSON.
+    Models often write a draft, find a mistake and write a new answer. So we try
+    to read JSON starting at every "{" and keep the last one that is a full answer.
+    raw_decode reads one JSON value and ignores whatever text comes after it.
     """
-    cleaned = _strip_fences(raw)
-
-    try:
-        data = json.loads(cleaned)
-    except json.JSONDecodeError:
-        # Model probably added text around the JSON — try to find it
-        match = re.search(r'\{.*\}', cleaned, re.DOTALL)
-        if not match:
-            return None
+    decoder = json.JSONDecoder()
+    last = None
+    for i, char in enumerate(raw):
+        if char != "{":
+            continue
         try:
-            data = json.loads(match.group())
+            data, _ = decoder.raw_decode(raw, i)
         except json.JSONDecodeError:
-            return None
-
-    if not isinstance(data, dict):
-        return None
-
-    # Validate shape: must have all 4 people, each with all 4 attributes
-    result = {}
-    for person in _PEOPLE:
-        if person not in data:
-            return None
-        attrs = data[person]
-        if not isinstance(attrs, dict):
-            return None
-        for attr in _ATTRS:
-            if attr not in attrs:
-                return None
-        result[person] = {a: str(attrs[a]).strip().lower() for a in _ATTRS}
-
-    return result
+            continue
+        last = _read_answer(data) or last
+    return last
 
 
 def _normalise(sol: dict) -> dict:
@@ -113,6 +111,12 @@ def query_variant(variant: dict, dry_run: bool = False) -> dict:
         "raw_response": "",
         "parsed":       None,
         "error":        None,
+        # Settings, saved with every answer so a run can be reproduced
+        "model":         _MODEL_NAME,
+        "temperature":   _TEMPERATURE,
+        "max_tokens":    _MAX_TOKENS,
+        "stop_reason":   None,   # "stop" = finished, "length" = hit max_tokens
+        "output_tokens": None,
     }
 
     if dry_run:
@@ -121,13 +125,15 @@ def query_variant(variant: dict, dry_run: bool = False) -> dict:
         return result
 
     try:
-        response = _client.chat.completions.create(
+        response = _get_client().chat.completions.create(
             model=_MODEL_NAME,
             messages=[{"role": "user", "content": variant["prompt"]}],
-            temperature=0.0,   # deterministic — we want repeatable reasoning
-            max_tokens=300,
+            temperature=_TEMPERATURE,   # deterministic — we want repeatable reasoning
+            max_tokens=_MAX_TOKENS,
         )
-        raw = response.choices[0].message.content.strip()
+        result["stop_reason"]   = response.choices[0].finish_reason
+        result["output_tokens"] = response.usage.completion_tokens
+        raw = (response.choices[0].message.content or "").strip()
         result["raw_response"] = raw
 
         parsed = _parse_response(raw)

@@ -28,7 +28,7 @@ def load_puzzles(verify_unique: bool = True):
       python_solution — nested dict from the Python CSP solver
       python_match    — True if both solvers agree
 
-    Raises RuntimeError if Prolog reports 0 or 2+ solutions.
+    Raises RuntimeError if either solver reports 0 or 2+ solutions.
     Raises RuntimeError if Python and Prolog solutions disagree.
     """
     puzzles = copy.deepcopy(PUZZLES)
@@ -57,8 +57,14 @@ def load_puzzles(verify_unique: bool = True):
             p["python_match"]    = None
             continue
 
-        csp = AstronautCSP(constraints)
-        py_sol = csp.solve()
+        # Ask for every solution, not just the first: solver.pl can hold a clue
+        # that the prompt lacks, so its count alone doesn't prove uniqueness.
+        py_all = AstronautCSP(constraints).find_all_solutions()
+        if verify_unique and len(py_all) > 1:
+            raise RuntimeError(
+                f"Puzzle {p['id']}: Python CSP found {len(py_all)} solutions, not 1"
+            )
+        py_sol = py_all[0] if py_all else None
         p["python_solution"] = py_sol
 
         if py_sol is None:
