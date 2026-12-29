@@ -343,6 +343,7 @@ PUZZLES = [
                 "Finn lives in the module adjacent to Leila's.",
                 "The botanist eats porridge.",
                 "Yara is from Titan.",
+                "Yara lives in module Alpha.",
             ],
             "reordered": [
                 "Yara is from Titan.",
@@ -355,6 +356,7 @@ PUZZLES = [
                 "Leila lives in the module adjacent to Yara's.",
                 "Osei is from Earth.",
                 "The geologist eats flatbread.",
+                "Yara lives in module Alpha.",
             ],
             "noisy": [
                 "Osei runs the botany experiment.",
@@ -369,6 +371,7 @@ PUZZLES = [
                 "The station's life support system is fully automated.",
                 "The botanist eats porridge.",
                 "Yara is from Titan.",
+                "Yara lives in module Alpha.",
             ],
             "paraphrased": [
                 "Botany is the experiment Osei works on.",
@@ -381,6 +384,7 @@ PUZZLES = [
                 "The module Finn occupies is adjacent to Leila's module.",
                 "Porridge is what the botanist eats.",
                 "Titan is Yara's home planet.",
+                "Module Alpha is where Yara lives.",
             ],
         },
     },

@@ -112,6 +112,7 @@ PUZZLE_CONSTRAINTS = {
         adj_people('Finn',  'Leila'),
         relational('experiment', 'botany',   'meal',   'porridge'),
         direct('Yara',  'origin',     'Titan'),
+        direct('Yara',  'module',     'Alpha'),
     ],
 
     # ── H3 — Europa Chain ────────────────────────────────────────────────────
